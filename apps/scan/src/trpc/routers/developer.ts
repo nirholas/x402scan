@@ -3,12 +3,15 @@ import z from 'zod';
 import { createTRPCRouter, publicProcedure } from '../trpc';
 
 import { getOriginFromUrl } from '@/lib/url';
+import { jsonObjectSchema, type JsonObject } from '@/lib/json';
 import { scrapeOriginData } from '@/services/scraper';
 import type { FailedResource, TestedResource } from '@/types/batch-test';
 import { probeX402Endpoint } from '@/lib/discovery/probe';
 import { validateResource } from '@/lib/resources';
 import { fetchDiscoveryDocument } from '@/services/discovery';
 import { deduplicateWarnings } from '@/lib/discovery/utils';
+import { detectServerHostMismatch } from '@/lib/discovery/server-host-mismatch';
+import { detectBlockedFavicon } from '@/lib/discovery/favicon-blocked';
 import {
   createProbeSession,
   cacheProbeResult,
@@ -25,22 +28,11 @@ async function testSingleResource(
   sampleBody?: string
 ) {
   try {
-    let parsedSampleBody: Record<string, unknown> | undefined;
+    let parsedSampleBody: JsonObject | undefined;
     if (sampleBody) {
+      let candidate: unknown;
       try {
-        const parsed: unknown = JSON.parse(sampleBody);
-        if (
-          typeof parsed !== 'object' ||
-          parsed === null ||
-          Array.isArray(parsed)
-        ) {
-          return {
-            success: false as const,
-            url,
-            error: 'Sample body must be a JSON object (e.g. {"key": "value"})',
-          };
-        }
-        parsedSampleBody = parsed as Record<string, unknown>;
+        candidate = JSON.parse(sampleBody);
       } catch (e) {
         const message = e instanceof SyntaxError ? e.message : 'Invalid JSON';
         return {
@@ -49,18 +41,28 @@ async function testSingleResource(
           error: `Invalid JSON in sample body: ${message}`,
         };
       }
+      const parsed = jsonObjectSchema.safeParse(candidate);
+      if (!parsed.success) {
+        return {
+          success: false as const,
+          url,
+          error: 'Sample body must be a JSON object (e.g. {"key": "value"})',
+        };
+      }
+      parsedSampleBody = parsed.data;
     }
 
     const result = await probeX402Endpoint(url, method, parsedSampleBody);
 
     if (!result.success) {
-      return {
-        success: false as const,
+      const failure: FailedResource = {
+        success: false,
         url,
         error: result.error,
-        ...(result.skipped ? { skipped: true as const } : {}),
-        ...(result.statusCode ? { statusCode: result.statusCode } : {}),
       };
+      if (result.skipped) failure.skipped = true;
+      if (result.statusCode) failure.statusCode = result.statusCode;
+      return failure;
     }
 
     const { advisory } = result;
@@ -148,6 +150,26 @@ export const developerRouter = createTRPCRouter({
           origin: scrapedOrigin,
         },
       };
+    }),
+
+  /** Whether an origin's OpenAPI document declares its API on a different
+   *  host than the one serving the document. Queried once when endpoints fail
+   *  so the UI can explain 404s that are our probing the wrong host rather
+   *  than anything wrong with the merchant's paywall. */
+  serverHostMismatch: publicProcedure
+    .input(z.object({ origin: z.string().url() }))
+    .query(async ({ input }) => {
+      return await detectServerHostMismatch(input.origin);
+    }),
+
+  /** Whether a resolved favicon is served with a Cross-Origin-Resource-Policy
+   *  that stops browsers rendering it on x402scan. Queried once a preview
+   *  favicon exists, so the merchant learns why their icon shows as a globe
+   *  instead of seeing it silently fall back. */
+  faviconBlocked: publicProcedure
+    .input(z.object({ url: z.string().url() }))
+    .query(async ({ input }) => {
+      return await detectBlockedFavicon(input.url);
     }),
 
   /** Batch test multiple resources to get their x402 responses.

@@ -28,9 +28,9 @@ function getDisplayableAcceptsWhere({
   address?: z.infer<typeof mixedAddressSchema>;
 }): Prisma.AcceptsWhereInput {
   return {
-    ...(address ? { payTo: address } : {}),
+    payTo: address,
     ...(chain
-      ? { network: chain as AcceptsNetwork }
+      ? { network: chain }
       : { network: { in: SUPPORTED_ACCEPT_NETWORKS } }),
   };
 }
@@ -209,7 +209,7 @@ export const listOriginsWithResources = async (
       };
   const origins = await scanDb.resourceOrigin.findMany({
     where: {
-      ...(originIds ? { id: { in: originIds } } : {}),
+      id: originIds ? { in: originIds } : undefined,
       resources: { some: paidOrFreeResource },
     },
     include: {
@@ -339,6 +339,26 @@ export const getOrigin = async (id: string) => {
     ...originData,
     hasX402V2Resource: resources.length > 0,
   };
+};
+
+/**
+ * Resolves a hostname or URL (e.g. `example.com`, `https://example.com/path`)
+ * to the id of the origin registered for it, or null if there is none.
+ */
+export const getOriginIdByHost = async (hostOrUrl: string) => {
+  const input = hostOrUrl.trim();
+  if (!URL.canParse(input) && !URL.canParse(`https://${input}`)) return null;
+  const { host } = new URL(URL.canParse(input) ? input : `https://${input}`);
+  if (!host) return null;
+
+  const origin = await scanDb.resourceOrigin.findFirst({
+    where: { origin: { in: [`https://${host}`, `http://${host}`] } },
+    // Prefer https when both schemes are registered
+    orderBy: { origin: 'desc' },
+    select: { id: true },
+  });
+
+  return origin?.id ?? null;
 };
 
 // Normalized through mixedAddressSchema (lowercases EVM addresses to match the
