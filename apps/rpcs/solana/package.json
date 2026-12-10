@@ -16,6 +16,6 @@
     "@x402scan/typescript-config": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "wrangler": "^4.2.0"
+    "wrangler": "^4.59.1"
   }
 }

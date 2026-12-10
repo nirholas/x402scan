@@ -34,7 +34,7 @@
     "oxlint-tsgolint": "7.0.2001",
     "prettier": "^3.7.4",
     "rimraf": "catalog:",
-    "turbo": "^2.8.0",
+    "turbo": "^2.9.14",
     "typescript": "catalog:"
   }
 }

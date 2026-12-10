@@ -7,7 +7,12 @@ export async function sendDiscordAlert(
   const { symbol, decimalsExternal } = CURRENCY_CONFIG[balanceResult.currency];
   const currencyName = balanceResult.currency;
 
-  const response = await fetch(process.env.DISCORD_WEBHOOK_URL!, {
+  const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+  if (!webhookUrl) {
+    throw new Error('DISCORD_WEBHOOK_URL is not configured');
+  }
+
+  const response = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

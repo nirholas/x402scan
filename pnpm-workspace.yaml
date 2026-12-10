@@ -12,26 +12,26 @@ catalog:
   server-only: ^0.0.1
   superjson: ^2.2.6
   typescript: ^5.9.3
-  zod: ^4.4.3
+  zod: ^4.6.7
   tsx: ^4.21.0
   tsup: ^8.5.1
   viem: ^2.47.0
   '@signinwithethereum/siwe': ^4.1.0
-  vitest: ^4.0.16
-  rimraf: ^5.0.5
+  vitest: ^4.1.12
+  rimraf: ^6.1.4
 
 catalogs:
   env:
     '@t3-oss/env-nextjs': ^0.13.10
     dotenv: ^17.2.3
   next:
-    next: &NEXT_VERSION ^16.1.5
+    next: &NEXT_VERSION ^16.4.5
     next-themes: ^0.4.6
   prisma:
-    prisma: &PRISMA_VERSION ^7.3.0
-    '@prisma/client': ^7.3.0
-    '@prisma/adapter-neon': ^7.3.0
-    ws: ^8.18.3
+    prisma: &PRISMA_VERSION ^7.10.1
+    '@prisma/client': ^7.10.1
+    '@prisma/adapter-neon': ^7.10.1
+    ws: ^8.23.0
     '@types/ws': ^8.18.1
     '@neondatabase/serverless': ^1.0.2
   react:
@@ -69,13 +69,77 @@ catalogs:
     '@tanstack/react-query': ^5.90.16
     '@tanstack/react-query-devtools': ^5.91.2
   trigger:
-    '@trigger.dev/sdk': &TRIGGER_SDK_VERSION ^4.3.2
-    '@trigger.dev/build': ^4.3.2
-    trigger.dev: ^4.3.2
+    '@trigger.dev/sdk': &TRIGGER_SDK_VERSION ^4.5.9
+    '@trigger.dev/build': ^4.5.9
+    trigger.dev: ^4.5.9
 overrides:
-  '@auth/core': 0.40.0
+  '@auth/core': 0.41.3
   'viem': 2.51.2
   '@walletconnect/utils': ^2.23.9
+  # Security overrides: each pins a transitive dependency to a patched release.
+  '@ai-sdk/provider-utils@<3.0.28': ^3.0.28
+  '@hono/node-server@<2.1.3': ^2.1.3
+  '@opentelemetry/core@<2.8.0': ^2.8.0
+  '@protobufjs/utf8@<1.1.1': ^1.1.1
+  '@toon-format/toon@<2.3.1': ^2.3.1
+  '@tootallnate/once@<2.0.1': ^2.0.1
+  'ajv@>=8.0.0 <8.18.0': ^8.18.0
+  'axios@<1.20.0': ^1.20.0
+  'baseline-browser-mapping@<2.11.0': ^2.11.0
+  'bigint-buffer': npm:@trufflesuite/bigint-buffer@1.1.10
+  'body-parser@>=2.0.0 <2.4.0': ^2.4.0
+  'brace-expansion@>=2.0.0 <2.1.7': ^2.1.7
+  'browserslist@<4.28.7': ^4.28.7
+  'cross-spawn@<7.1.1': ^7.1.1
+  'css-what@<8.1.0': ^8.1.0
+  'deepmerge-ts@<8.0.0': ^8.0.0
+  'defu@<6.1.5': ^6.1.5
+  'dompurify@<3.5.0': ^3.5.0
+  'effect@<3.22.1': ^3.22.1
+  'fast-uri@<3.1.9': ^3.1.9
+  'fast-xml-parser@<5.12.1': ^5.12.1
+  'fflate@<0.4.9': ^0.4.9
+  'fflate@>=0.8.0 <0.8.3': ^0.8.3
+  'follow-redirects@<1.16.2': ^1.16.2
+  'form-data@>=4.0.0 <4.0.6': ^4.0.6
+  'glob@<14.0.6': ^14.0.6
+  'h3@<1.15.9': ^1.15.9
+  'hono@<4.13.16': ^4.13.16
+  'ip-address@<10.7.4': ^10.7.4
+  'jayson@<5.1.0': ^5.1.0
+  'js-yaml@>=3.0.0 <3.15.2': ^3.15.2
+  'js-yaml@>=4.0.0 <4.3.2': ^4.3.2
+  'jws@4.0.0': ^4.0.1
+  'katex@<0.18.2': ^0.18.2
+  'lodash@<4.18.0': ^4.18.0
+  'lodash-es@<4.18.0': ^4.18.0
+  'mdast-util-to-hast@<13.2.1': ^13.2.1
+  'mermaid@<11.16.1': ^11.16.1
+  'minimatch@<11.0.8': ^11.0.8
+  'nanoid@<3.3.18': ^3.3.18
+  'path-to-regexp@>=8.0.0 <8.4.0': ^8.4.0
+  'picomatch@<2.3.2': ^2.3.2
+  'picomatch@>=4.0.0 <4.0.4': ^4.0.4
+  'postcss@<8.5.23': ^8.5.23
+  'preact@>=10.27.0 <10.27.3': ^10.27.3
+  'protobufjs@<7.6.6': ^7.6.6
+  'protobufjs@>=8.0.0 <8.8.0': ^8.8.0
+  'proxy-addr@<2.0.8': ^2.0.8
+  'qs@<6.16.1': ^6.16.1
+  'rollup@<4.59.0': ^4.59.0
+  'smol-toml@<1.9.0': ^1.9.0
+  'socket.io-parser@<4.2.7': ^4.2.7
+  'source-map-js@<1.2.2': ^1.2.2
+  'tar@<8.0.2': ^8.0.2
+  'terser@<5.51.3': ^5.51.3
+  'undici@<6.29.1': ^6.29.1
+  'undici@>=7.0.0 <7.30.1': ^7.30.1
+  'uuid@<11.1.1': ^11.1.1
+  'uuid@>=13.0.0 <13.0.1': ^13.0.1
+  'vite@>=7.0.0 <7.3.7': ^7.3.7
+  'ws@>=7.0.0 <7.5.14': ^7.5.14
+  'ws@>=8.0.0 <8.23.0': ^8.23.0
+  'zod@>=4.0.0 <4.6.6': ^4.6.7
 
 # Postinstall/build scripts: only @coinbase/x402 may run them; the rest were
 # silently skipped under pnpm 10 and stay disabled to keep behavior identical.
@@ -85,6 +149,7 @@ allowBuilds:
   '@posthog/cli': false
   '@prisma/engines': false
   '@swc/core': false
+  '@trufflesuite/bigint-buffer': false
   '@vercel/speed-insights': false
   'better-sqlite3': false
   'bigint-buffer': false
@@ -97,3 +162,6 @@ allowBuilds:
   'sharp': false
   'utf-8-validate': false
   'workerd': false
+
+minimumReleaseAgeExclude:
+  - '@lmnr-ai/lmnr@0.9.13'
