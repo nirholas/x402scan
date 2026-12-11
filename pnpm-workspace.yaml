@@ -140,6 +140,9 @@ overrides:
   'ws@>=7.0.0 <7.5.14': ^7.5.14
   'ws@>=8.0.0 <8.23.0': ^8.23.0
   'zod@>=4.0.0 <4.6.6': ^4.6.7
+  # zod 3 has no release that fixes GHSA-mrhx-c7xc-m3w5 (fixed in 4.6.6 only).
+  # vendor/zod is 3.25.76 with that fix backported; see vendor/zod/VENDORED.md.
+  'zod@<4.0.0': file:vendor/zod
 
 # Postinstall/build scripts: only @coinbase/x402 may run them; the rest were
 # silently skipped under pnpm 10 and stay disabled to keep behavior identical.
